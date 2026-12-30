@@ -1,0 +1,22 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q skyfall-android*.zip
+      - run: echo 'android.useAndroidX=true' >> skyfall-main/android/gradle.properties
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - run: gradle -p skyfall-main/android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyfall-apk
+          path: skyfall-main/android/app/build/outputs/apk/debug/app-debug.apk
